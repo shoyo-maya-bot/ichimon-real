@@ -1,0 +1,189 @@
+{
+  "source": {
+    "repo": "https://github.com/shoyo-maya-bot/goukaku-marksheet",
+    "commit": "436d501d8ded852d525f6828b3d1b7f47b136880",
+    "license": "MIT"
+  },
+  "certs": [
+    {
+      "id": "aif",
+      "name": "AWS Certified AI Practitioner",
+      "short": "AI Practitioner",
+      "code": "AIF-C01",
+      "tagline": "AI・生成AIの基礎とAWSのAIサービスを使いこなす力を問う入門資格",
+      "domains": [
+        {
+          "id": "d1",
+          "name": "AIとMLの基礎"
+        },
+        {
+          "id": "d2",
+          "name": "生成AIの基礎"
+        },
+        {
+          "id": "d3",
+          "name": "基盤モデルの応用"
+        },
+        {
+          "id": "d4",
+          "name": "責任あるAIのガイドライン"
+        },
+        {
+          "id": "d5",
+          "name": "AIソリューションのセキュリティ・コンプライアンス・ガバナンス"
+        }
+      ],
+      "count": 255
+    },
+    {
+      "id": "aip",
+      "name": "AWS Certified Generative AI Developer – Professional",
+      "short": "AIP",
+      "code": "AIP-C01",
+      "tagline": "Bedrock中心に生成AIを本番実装・運用する力を問うプロ試験",
+      "domains": [
+        {
+          "id": "d1",
+          "name": "基盤モデルの統合・データ管理・コンプライアンス"
+        },
+        {
+          "id": "d2",
+          "name": "実装と統合"
+        },
+        {
+          "id": "d3",
+          "name": "AIの安全性・セキュリティ・ガバナンス"
+        },
+        {
+          "id": "d4",
+          "name": "生成AIアプリの運用効率と最適化"
+        },
+        {
+          "id": "d5",
+          "name": "テスト・検証・トラブルシューティング"
+        }
+      ],
+      "count": 255
+    },
+    {
+      "id": "ap",
+      "name": "応用情報技術者試験",
+      "short": "AP",
+      "code": "AP（情報処理技術者試験 レベル3）",
+      "tagline": "基本情報の次。技術・管理・経営を横断して問うSEの登竜門",
+      "domains": [
+        {
+          "id": "d1",
+          "name": "基礎理論・アルゴリズム（科目A）"
+        },
+        {
+          "id": "d2",
+          "name": "コンピュータシステム（科目A）"
+        },
+        {
+          "id": "d3",
+          "name": "技術要素：DB・ネットワーク・セキュリティ（科目A）"
+        },
+        {
+          "id": "d4",
+          "name": "開発技術（科目A）"
+        },
+        {
+          "id": "d5",
+          "name": "マネジメント（科目A）"
+        },
+        {
+          "id": "d6",
+          "name": "ストラテジ（科目A）"
+        },
+        {
+          "id": "d7",
+          "name": "科目B対策（記述）"
+        }
+      ],
+      "count": 310
+    },
+    {
+      "id": "gail",
+      "name": "Google Cloud Certified Generative AI Leader",
+      "short": "GenAI Leader",
+      "code": "Generative AI Leader",
+      "tagline": "生成AIの基礎とGoogle Cloudの生成AI製品をビジネス視点で問う",
+      "domains": [
+        {
+          "id": "d1",
+          "name": "生成AIの基礎"
+        },
+        {
+          "id": "d2",
+          "name": "Google Cloud の生成AIサービス"
+        },
+        {
+          "id": "d3",
+          "name": "生成AIモデルの出力を改善する手法"
+        },
+        {
+          "id": "d4",
+          "name": "生成AIソリューションを成功に導くビジネス戦略"
+        }
+      ],
+      "count": 250
+    },
+    {
+      "id": "gpass",
+      "name": "生成AIパスポート（一般社団法人生成AI活用普及協会 GUGA）",
+      "short": "生成AIパスポート",
+      "code": "GUGA 生成AIパスポート",
+      "tagline": "生成AIの仕組み・活用とリスク対策を問うリテラシー資格",
+      "domains": [
+        {
+          "id": "d1",
+          "name": "第1章 AIの基礎と歴史"
+        },
+        {
+          "id": "d2",
+          "name": "第2章 生成AI"
+        },
+        {
+          "id": "d3",
+          "name": "第3章 AIエージェント"
+        },
+        {
+          "id": "d4",
+          "name": "第4章 生成AIのリスク予防・AI倫理・ガバナンス"
+        },
+        {
+          "id": "d5",
+          "name": "第5章 生成AIの実践と活用事例"
+        }
+      ],
+      "count": 249
+    },
+    {
+      "id": "saa",
+      "name": "AWS Certified Solutions Architect – Associate",
+      "short": "SAA",
+      "code": "SAA-C03",
+      "tagline": "AWSで安全・高可用・高性能・低コストな構成を設計する力を証明",
+      "domains": [
+        {
+          "id": "d1",
+          "name": "セキュアなアーキテクチャの設計"
+        },
+        {
+          "id": "d2",
+          "name": "弾力性に優れたアーキテクチャの設計"
+        },
+        {
+          "id": "d3",
+          "name": "高性能なアーキテクチャの設計"
+        },
+        {
+          "id": "d4",
+          "name": "コストを最適化したアーキテクチャの設計"
+        }
+      ],
+      "count": 310
+    }
+  ]
+}

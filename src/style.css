@@ -1,0 +1,993 @@
+/*
+  見た目の考え方: マークシートの用紙。
+  紙（paper）に、読み取りで消えるドロップアウトカラーの赤（guide）で枠と記号を刷り、
+  鉛筆（ink）で塗る。大胆にするのは「今だ！」の瞬間だけ。
+*/
+:root {
+  --paper: #f5f6f7;
+  --sheet: #ffffff;
+  --ink: #23252a;
+  --pencil: #686c75;
+  --guide: #cf334d;
+  /* 白い文字を載せる赤（明るい表示でも暗い表示でも同じ。白との差 4.5:1 以上） */
+  --signal: #cf334d;
+  --guide-strong: #b8243d;
+  --guide-line: #f0b3bd;
+  --guide-wash: #fdecef;
+  --ok: #17755f;
+  --ok-wash: #e3f3ee;
+  --late: #87560c;
+  --late-wash: #f8efdf;
+  --shadow: 0 1px 0 rgba(35, 37, 42, 0.06);
+  --radius-sheet: 6px;
+  --radius-bubble: 999px;
+  --font:
+    "Hiragino Sans", "Hiragino Kaku Gothic ProN", "Noto Sans JP", "Noto Sans CJK JP", "Yu Gothic UI", "Meiryo",
+    system-ui, sans-serif;
+  --tabbar: 60px;
+  color-scheme: light;
+}
+
+@media (prefers-color-scheme: dark) {
+  :root:not([data-theme="light"]) {
+    --paper: #16171a;
+    --sheet: #1f2125;
+    --ink: #eceef1;
+    --pencil: #a2a6ae;
+    --guide: #ff6b81;
+    --guide-strong: #ff8a9b;
+    --guide-line: #5b2d36;
+    --guide-wash: #2c1d21;
+    --ok: #5fd1b1;
+    --ok-wash: #15302a;
+    --late: #e8b062;
+    --late-wash: #31281a;
+    --shadow: none;
+    color-scheme: dark;
+  }
+}
+:root[data-theme="dark"] {
+  --paper: #16171a;
+  --sheet: #1f2125;
+  --ink: #eceef1;
+  --pencil: #a2a6ae;
+  --guide: #ff6b81;
+  --guide-strong: #ff8a9b;
+  --guide-line: #5b2d36;
+  --guide-wash: #2c1d21;
+  --ok: #5fd1b1;
+  --ok-wash: #15302a;
+  --late: #e8b062;
+  --late-wash: #31281a;
+  --shadow: none;
+  color-scheme: dark;
+}
+
+* {
+  box-sizing: border-box;
+}
+html {
+  -webkit-text-size-adjust: 100%;
+}
+body {
+  margin: 0;
+  background: var(--paper);
+  color: var(--ink);
+  font-family: var(--font);
+  font-size: 16px;
+  line-height: 1.7;
+  font-feature-settings: "palt" 0;
+  -webkit-tap-highlight-color: transparent;
+}
+button,
+input,
+select,
+textarea {
+  font: inherit;
+  color: inherit;
+}
+:focus-visible {
+  outline: 3px solid var(--guide);
+  outline-offset: 2px;
+}
+
+.app {
+  max-width: 520px;
+  margin: 0 auto;
+  padding: 12px 16px calc(var(--tabbar) + 28px + env(safe-area-inset-bottom));
+  min-height: 100dvh;
+}
+
+/* 上の帯: 日付と資格、連続日数 */
+.top {
+  display: flex;
+  align-items: flex-end;
+  justify-content: space-between;
+  gap: 12px;
+  padding: 8px 0 12px;
+}
+.top-date {
+  font-size: 22px;
+  font-weight: 800;
+  letter-spacing: 0.02em;
+  line-height: 1.2;
+}
+.top-cert {
+  color: var(--pencil);
+  font-size: 13px;
+}
+.streak {
+  text-align: right;
+  line-height: 1.1;
+}
+.streak b {
+  font-size: 30px;
+  font-weight: 900;
+  font-variant-numeric: tabular-nums;
+  color: var(--guide);
+}
+.streak span {
+  font-size: 12px;
+  color: var(--pencil);
+  display: block;
+}
+
+/* 出席簿の 1 行（直近 7 日） */
+.roll {
+  display: grid;
+  grid-template-columns: repeat(7, 1fr);
+  border: 1px solid var(--guide-line);
+  border-radius: var(--radius-sheet);
+  background: var(--sheet);
+  margin-bottom: 16px;
+  overflow: hidden;
+}
+.roll-cell {
+  text-align: center;
+  padding: 4px 0 6px;
+  border-left: 1px solid var(--guide-line);
+  font-size: 12px;
+  color: var(--pencil);
+}
+.roll-cell:first-child {
+  border-left: 0;
+}
+.roll-cell .mark {
+  display: block;
+  font-size: 20px;
+  line-height: 1.3;
+  height: 26px;
+}
+.mark-ontime {
+  color: var(--guide);
+  font-weight: 900;
+}
+.mark-late {
+  color: var(--late);
+  font-weight: 900;
+}
+.mark-absent {
+  color: var(--pencil);
+}
+.mark-today {
+  color: var(--pencil);
+}
+.roll-cell.is-today {
+  background: var(--guide-wash);
+  color: var(--guide-strong);
+  font-weight: 700;
+}
+
+/* 用紙（カード） */
+.sheet {
+  position: relative;
+  background: var(--sheet);
+  border: 1px solid var(--guide-line);
+  border-radius: var(--radius-sheet);
+  padding: 18px 18px 18px 30px;
+  box-shadow: var(--shadow);
+  margin-bottom: 16px;
+}
+/* 読み取り機のためのタイミングマーク（左端の黒い刻み） */
+.sheet::before {
+  content: "";
+  position: absolute;
+  left: 10px;
+  top: 18px;
+  bottom: 18px;
+  width: 6px;
+  background: repeating-linear-gradient(to bottom, var(--ink) 0 4px, transparent 4px 18px);
+  opacity: 0.85;
+}
+.sheet.plain {
+  padding-left: 18px;
+}
+.sheet.plain::before {
+  display: none;
+}
+.sheet h2 {
+  font-size: 17px;
+  margin: 0 0 8px;
+  line-height: 1.4;
+}
+.sheet h3 {
+  font-size: 15px;
+  margin: 16px 0 6px;
+}
+.muted {
+  color: var(--pencil);
+  font-size: 14px;
+}
+.small {
+  font-size: 13px;
+}
+
+/* 待っている間 */
+.wait {
+  text-align: center;
+  padding: 36px 18px 28px;
+}
+.wait-bell {
+  width: 88px;
+  height: 88px;
+  margin: 0 auto 14px;
+  border: 3px solid var(--guide);
+  border-radius: 50%;
+  display: grid;
+  place-items: center;
+  color: var(--guide);
+  font-size: 34px;
+  font-weight: 900;
+}
+.wait-title {
+  font-size: 22px;
+  font-weight: 800;
+  margin: 0;
+}
+.wait-range {
+  font-size: 15px;
+  color: var(--pencil);
+  margin: 4px 0 0;
+}
+
+/* 今だ／遅刻の帯 */
+.bar {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  border-radius: var(--radius-sheet);
+  padding: 10px 14px;
+  margin-bottom: 12px;
+  font-weight: 800;
+}
+.bar-now {
+  background: var(--signal);
+  color: #fff;
+}
+.bar-late {
+  background: var(--late-wash);
+  color: var(--late);
+  border: 1px solid currentColor;
+}
+.bar-clock {
+  font-size: 26px;
+  font-variant-numeric: tabular-nums;
+  font-weight: 900;
+  letter-spacing: 0.02em;
+}
+.bar-now.hurry .bar-clock {
+  animation: blink 1s steps(2, end) infinite;
+}
+@keyframes blink {
+  50% {
+    opacity: 0.45;
+  }
+}
+.progress {
+  height: 4px;
+  background: var(--guide-wash);
+  border-radius: 2px;
+  margin: -6px 0 14px;
+  overflow: hidden;
+}
+.progress > i {
+  display: block;
+  height: 100%;
+  background: var(--guide);
+  transform-origin: left;
+}
+
+/* 問題 */
+.q-meta {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px 10px;
+  font-size: 12px;
+  color: var(--guide-strong);
+  margin-bottom: 8px;
+}
+.q-meta span {
+  border: 1px solid var(--guide-line);
+  border-radius: 3px;
+  padding: 0 6px;
+}
+.q-text {
+  margin: 0 0 14px;
+  white-space: pre-wrap;
+  overflow-wrap: anywhere;
+}
+.choices {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+  display: grid;
+  gap: 8px;
+}
+.choice {
+  display: grid;
+  grid-template-columns: 30px 1fr;
+  align-items: start;
+  gap: 12px;
+  width: 100%;
+  text-align: left;
+  background: transparent;
+  border: 1px solid transparent;
+  border-radius: var(--radius-sheet);
+  padding: 8px 8px 8px 4px;
+  cursor: pointer;
+  line-height: 1.6;
+  overflow-wrap: anywhere;
+}
+@media (hover: hover) {
+  .choice:not(:disabled):hover {
+    background: var(--guide-wash);
+  }
+}
+.choice[aria-pressed="true"]:not(:disabled) {
+  background: var(--guide-wash);
+}
+.choice:disabled {
+  cursor: default;
+}
+/* マークシートの楕円 */
+.bubble {
+  width: 22px;
+  height: 34px;
+  margin-left: 4px;
+  border: 1.5px solid var(--guide);
+  border-radius: var(--radius-bubble);
+  display: grid;
+  place-items: center;
+  color: var(--guide);
+  font-size: 12px;
+  font-weight: 700;
+  transition:
+    background-color 0.12s,
+    color 0.12s;
+}
+.choice[aria-pressed="true"] .bubble {
+  background: var(--ink);
+  border-color: var(--ink);
+  color: transparent;
+  /* 鉛筆の塗りむら */
+  background-image: repeating-linear-gradient(115deg, transparent 0 2px, rgba(255, 255, 255, 0.08) 2px 3px);
+}
+.choice.is-answer {
+  background: var(--ok-wash);
+  border-color: var(--ok);
+}
+.choice.is-answer .bubble {
+  border-color: var(--ok);
+  color: var(--ok);
+}
+.choice.is-answer[aria-pressed="true"] .bubble {
+  background-color: var(--ok);
+  border-color: var(--ok);
+}
+.choice.is-wrong {
+  border-color: var(--guide);
+}
+.choice-flag {
+  display: block;
+  margin-top: 2px;
+  font-size: 13px;
+  font-weight: 800;
+}
+.choice-flag.ok {
+  color: var(--ok);
+}
+.choice-flag.ng {
+  color: var(--guide-strong);
+}
+.hint {
+  font-size: 13px;
+  color: var(--guide-strong);
+  margin: 10px 0 0;
+}
+
+/* ボタン */
+.actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+  margin-top: 14px;
+}
+.btn {
+  appearance: none;
+  border: 1.5px solid var(--ink);
+  background: var(--sheet);
+  color: var(--ink);
+  border-radius: 999px;
+  padding: 10px 18px;
+  font-weight: 700;
+  font-size: 15px;
+  cursor: pointer;
+  min-height: 44px;
+  line-height: 1.2;
+}
+.btn.primary {
+  background: var(--ink);
+  color: var(--sheet);
+}
+.btn.signal {
+  background: var(--signal);
+  border-color: var(--signal);
+  color: #fff;
+}
+.btn.wide {
+  width: 100%;
+}
+.btn:disabled {
+  opacity: 0.4;
+  cursor: default;
+}
+.btn.text {
+  border-color: transparent;
+  background: transparent;
+  padding-left: 6px;
+  padding-right: 6px;
+  text-decoration: underline;
+  text-underline-offset: 3px;
+}
+
+/* 結果のはんこ */
+.result-head {
+  display: flex;
+  align-items: center;
+  gap: 16px;
+  margin-bottom: 10px;
+}
+.stamp {
+  flex: none;
+  width: 84px;
+  height: 84px;
+  border-radius: 50%;
+  border: 3px solid currentColor;
+  display: grid;
+  place-items: center;
+  text-align: center;
+  font-weight: 900;
+  font-size: 20px;
+  line-height: 1.1;
+  transform: rotate(-8deg);
+}
+.stamp small {
+  display: block;
+  font-size: 12px;
+  font-weight: 700;
+}
+.stamp-ontime {
+  color: var(--guide);
+}
+.stamp-late {
+  color: var(--late);
+}
+.stamp-extra {
+  color: var(--pencil);
+}
+.verdict {
+  font-size: 26px;
+  font-weight: 900;
+  line-height: 1.2;
+}
+.verdict.ok {
+  color: var(--ok);
+}
+.verdict.ng {
+  color: var(--guide);
+}
+.verdict-sub {
+  font-size: 14px;
+  color: var(--pencil);
+}
+.exp {
+  background: var(--paper);
+  border-radius: var(--radius-sheet);
+  padding: 12px 14px;
+  margin-top: 14px;
+  font-size: 15px;
+  white-space: pre-wrap;
+  overflow-wrap: anywhere;
+}
+.exp strong {
+  background: linear-gradient(transparent 62%, var(--guide-wash) 62%);
+}
+
+.card-preview {
+  display: block;
+  width: 100%;
+  max-width: 320px;
+  aspect-ratio: 4 / 5;
+  margin: 4px auto 0;
+  border-radius: var(--radius-sheet);
+  border: 1px solid var(--guide-line);
+}
+
+/* 友達 */
+.friends {
+  list-style: none;
+  padding: 0;
+  margin: 0;
+  display: grid;
+  gap: 10px;
+}
+.friend {
+  display: grid;
+  grid-template-columns: 44px 1fr auto;
+  gap: 12px;
+  align-items: center;
+  padding: 10px 12px;
+  border: 1px solid var(--guide-line);
+  border-radius: var(--radius-sheet);
+  background: var(--sheet);
+  position: relative;
+  overflow: hidden;
+}
+.avatar {
+  width: 44px;
+  height: 44px;
+  border-radius: 50%;
+  display: grid;
+  place-items: center;
+  font-weight: 800;
+  color: #fff;
+  background: var(--ink);
+}
+.friend-name {
+  font-weight: 700;
+}
+.friend-detail {
+  font-size: 13px;
+  color: var(--pencil);
+}
+.friend-mark {
+  font-weight: 900;
+  font-size: 15px;
+}
+.friend.hidden .blur {
+  filter: blur(6px);
+  user-select: none;
+}
+.friend-mark.lock {
+  font-size: 12px;
+  font-weight: 700;
+  color: var(--guide-strong);
+  text-align: right;
+  line-height: 1.4;
+}
+.same-q {
+  display: inline-block;
+  font-size: 12px;
+  color: var(--guide-strong);
+  border: 1px solid var(--guide-line);
+  border-radius: 3px;
+  padding: 0 5px;
+  margin-left: 6px;
+  vertical-align: 1px;
+}
+
+/* 記録 */
+.numbers {
+  display: grid;
+  grid-template-columns: repeat(2, 1fr);
+  gap: 0;
+  border: 1px solid var(--guide-line);
+  border-radius: var(--radius-sheet);
+  background: var(--sheet);
+  margin-bottom: 16px;
+}
+.numbers div {
+  padding: 12px 14px;
+  border-top: 1px solid var(--guide-line);
+}
+.numbers div:nth-child(-n + 2) {
+  border-top: 0;
+}
+.numbers div:nth-child(even) {
+  border-left: 1px solid var(--guide-line);
+}
+.numbers b {
+  display: block;
+  font-size: 26px;
+  font-weight: 900;
+  font-variant-numeric: tabular-nums;
+  line-height: 1.2;
+}
+.numbers span {
+  font-size: 12px;
+  color: var(--pencil);
+}
+.calendar {
+  display: grid;
+  grid-template-columns: repeat(7, 1fr);
+  border-top: 1px solid var(--guide-line);
+  border-left: 1px solid var(--guide-line);
+  margin-top: 6px;
+}
+.calendar > div {
+  border-right: 1px solid var(--guide-line);
+  border-bottom: 1px solid var(--guide-line);
+  min-height: 46px;
+  padding: 2px 4px;
+  font-size: 12px;
+  color: var(--pencil);
+  position: relative;
+}
+.calendar .wd {
+  min-height: 0;
+  text-align: center;
+  font-weight: 700;
+  color: var(--guide-strong);
+  background: var(--guide-wash);
+}
+.calendar .mark {
+  display: block;
+  text-align: center;
+  font-size: 20px;
+  line-height: 1.2;
+}
+.calendar .out {
+  background: var(--paper);
+}
+.legend {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 4px 14px;
+  font-size: 12px;
+  color: var(--pencil);
+  margin-top: 8px;
+}
+.domains {
+  list-style: none;
+  padding: 0;
+  margin: 0;
+  display: grid;
+  gap: 12px;
+}
+.domain-row {
+  display: flex;
+  justify-content: space-between;
+  gap: 10px;
+  font-size: 14px;
+}
+.domain-row b {
+  font-variant-numeric: tabular-nums;
+  white-space: nowrap;
+}
+.meter {
+  height: 8px;
+  border-radius: 4px;
+  background: var(--paper);
+  border: 1px solid var(--guide-line);
+  overflow: hidden;
+  margin-top: 4px;
+}
+.meter i {
+  display: block;
+  height: 100%;
+  background: var(--ink);
+}
+.weak .meter i {
+  background: var(--guide);
+}
+.weak-tag {
+  color: var(--guide);
+  font-weight: 800;
+  font-size: 12px;
+  margin-left: 6px;
+}
+.history {
+  list-style: none;
+  padding: 0;
+  margin: 0;
+}
+.history li {
+  display: grid;
+  grid-template-columns: 22px 1fr;
+  gap: 8px;
+  padding: 8px 0;
+  border-top: 1px dashed var(--guide-line);
+  font-size: 13px;
+}
+.history li:first-child {
+  border-top: 0;
+}
+.history .q {
+  overflow: hidden;
+  display: -webkit-box;
+  -webkit-line-clamp: 2;
+  -webkit-box-orient: vertical;
+}
+
+/* 設定 */
+.field {
+  display: grid;
+  gap: 4px;
+  margin-bottom: 14px;
+}
+.field label,
+.field .label {
+  font-weight: 700;
+  font-size: 14px;
+}
+.field input,
+.field select,
+.field textarea {
+  border: 1.5px solid var(--guide-line);
+  background: var(--sheet);
+  border-radius: var(--radius-sheet);
+  padding: 10px 12px;
+  min-height: 44px;
+  width: 100%;
+}
+.field textarea {
+  min-height: 72px;
+  resize: vertical;
+}
+.row {
+  display: flex;
+  gap: 8px;
+  align-items: center;
+}
+.row > * {
+  flex: 1;
+}
+.row > span {
+  flex: none;
+}
+.note {
+  font-size: 13px;
+  color: var(--pencil);
+  margin: 6px 0 0;
+}
+.toggles {
+  display: grid;
+  gap: 4px;
+}
+.toggle {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  min-height: 44px;
+  font-size: 15px;
+  cursor: pointer;
+}
+.toggle input {
+  width: 22px;
+  height: 22px;
+  accent-color: var(--ink);
+}
+.qr {
+  display: block;
+  margin: 10px auto 0;
+  width: 220px;
+  height: 220px;
+  image-rendering: pixelated;
+  background: #fff;
+  border-radius: 4px;
+}
+
+/* 下のタブ */
+.tabbar {
+  position: fixed;
+  left: 0;
+  right: 0;
+  bottom: 0;
+  z-index: 10;
+  background: var(--sheet);
+  border-top: 1px solid var(--guide-line);
+  padding-bottom: env(safe-area-inset-bottom);
+}
+.tabbar nav {
+  max-width: 520px;
+  margin: 0 auto;
+  display: grid;
+  grid-template-columns: repeat(4, 1fr);
+}
+.tab {
+  appearance: none;
+  border: 0;
+  background: transparent;
+  height: var(--tabbar);
+  font-size: 13px;
+  font-weight: 700;
+  color: var(--pencil);
+  cursor: pointer;
+  position: relative;
+}
+.tab .tab-mark {
+  display: block;
+  font-size: 18px;
+  line-height: 1.2;
+}
+.tab[aria-current="page"] {
+  color: var(--guide);
+}
+.tab[aria-current="page"]::before {
+  content: "";
+  position: absolute;
+  top: 0;
+  left: 30%;
+  right: 30%;
+  height: 3px;
+  background: var(--guide);
+  border-radius: 0 0 3px 3px;
+}
+.tab .dot {
+  position: absolute;
+  top: 10px;
+  right: calc(50% - 20px);
+  width: 8px;
+  height: 8px;
+  border-radius: 50%;
+  background: var(--guide);
+}
+
+.toast {
+  position: fixed;
+  left: 50%;
+  bottom: calc(var(--tabbar) + 16px + env(safe-area-inset-bottom));
+  transform: translateX(-50%);
+  background: var(--ink);
+  color: var(--sheet);
+  padding: 10px 16px;
+  border-radius: 999px;
+  font-size: 14px;
+  z-index: 30;
+  max-width: calc(100% - 32px);
+  transition: opacity 0.5s;
+}
+.toast.out {
+  opacity: 0;
+}
+
+dialog {
+  border: 1px solid var(--guide-line);
+  border-radius: var(--radius-sheet);
+  background: var(--sheet);
+  color: var(--ink);
+  width: min(440px, calc(100% - 32px));
+  padding: 18px;
+}
+dialog::backdrop {
+  background: rgba(20, 20, 24, 0.5);
+}
+
+/* 「今だ！」の瞬間（このアプリでいちばん大きく動くところ） */
+.signal-overlay {
+  position: fixed;
+  inset: 0;
+  z-index: 50;
+  background: var(--signal);
+  color: #fff;
+  display: grid;
+  place-items: center;
+  text-align: center;
+  overflow: hidden;
+}
+.signal-overlay .ring {
+  position: absolute;
+  width: 150vmax;
+  height: 150vmax;
+  border-radius: 50%;
+  border: 2px solid rgba(255, 255, 255, 0.35);
+  transform: scale(0);
+}
+.signal-overlay.go .ring {
+  animation: ring 1.1s cubic-bezier(0.2, 0.7, 0.2, 1) forwards;
+}
+.signal-overlay.go .ring.r2 {
+  animation-delay: 0.12s;
+}
+@keyframes ring {
+  to {
+    transform: scale(1);
+    opacity: 0;
+  }
+}
+.signal-stack {
+  position: relative;
+  display: grid;
+  justify-items: center;
+}
+.signal-count {
+  width: 46vw;
+  max-width: 220px;
+  aspect-ratio: 2 / 3;
+  border: 6px solid #fff;
+  border-radius: 999px;
+  display: grid;
+  place-items: center;
+  font-size: min(30vw, 150px);
+  font-weight: 900;
+  font-variant-numeric: tabular-nums;
+  line-height: 1;
+}
+.signal-count.fill {
+  background: #fff;
+  color: var(--signal);
+  transition: background-color 0.15s;
+}
+.signal-word {
+  font-size: min(26vw, 150px);
+  font-weight: 900;
+  line-height: 1;
+  letter-spacing: -0.02em;
+  transform: scale(0.6);
+  opacity: 0;
+}
+.signal-overlay.go .signal-word {
+  animation: word 0.5s cubic-bezier(0.2, 1.6, 0.4, 1) forwards;
+}
+@keyframes word {
+  to {
+    transform: scale(1);
+    opacity: 1;
+  }
+}
+.signal-sub {
+  margin-top: 18px;
+  font-size: 18px;
+  font-weight: 700;
+  opacity: 0;
+}
+.signal-overlay.go .signal-sub {
+  animation: fade 0.3s 0.35s forwards;
+}
+@keyframes fade {
+  to {
+    opacity: 1;
+  }
+}
+.signal-overlay:not(.go) .signal-word,
+.signal-overlay:not(.go) .signal-sub {
+  display: none;
+}
+.signal-overlay.leave {
+  animation: leave 0.35s ease-in forwards;
+}
+@keyframes leave {
+  to {
+    transform: translateY(-100%);
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  *,
+  *::before,
+  *::after {
+    animation-duration: 0.01ms !important;
+    animation-delay: 0ms !important;
+    transition-duration: 0.01ms !important;
+  }
+}
+
+.sr-only {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  overflow: hidden;
+  clip: rect(0 0 0 0);
+  white-space: nowrap;
+}
