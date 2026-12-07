@@ -25,10 +25,11 @@
 ```bash
 npm ci
 npm run lint && npm run typecheck && npm test && npm run build
-# 任意（CHROME_PATH が要る）: npm run e2e / npm run screenshot
+npm run e2e          # 通しの確認（ビルドのあと。CHROME_PATH か npx playwright-core install chromium）
+# 任意（CHROME_PATH が要る）: npm run screenshot
 ```
 
-CI（`.github/workflows/ci.yml`）は Ubuntu と Windows で lint・型・テスト・ビルド。`pages.yml` は main への push で GitHub Pages に出す。Actions は SHA 固定。
+CI（`.github/workflows/ci.yml`）は Ubuntu と Windows で lint・型・テスト・ビルド、Ubuntu で通しの確認（e2e）。`pages.yml` は main への push で GitHub Pages に出す。Actions は SHA 固定。
 
 ## やってはいけないこと
 
