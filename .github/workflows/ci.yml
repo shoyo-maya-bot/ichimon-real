@@ -30,3 +30,22 @@ jobs:
       - run: npm run typecheck
       - run: npm test
       - run: npm run build
+
+  e2e:
+    name: 通しの確認（e2e・Chromium）
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@949feb2413d6458794dcd2491c4babbbce0c15c1 # v7.1.0
+        with:
+          node-version: 22
+          cache: npm
+      - run: npm ci --ignore-scripts
+      - run: npm run build
+      # playwright-core が使う版の Chromium を入れる（CHROME_PATH は渡さない）
+      - run: npx playwright-core install chromium --with-deps
+      # dist/ を手元のサーバーで配信して確かめる。外部には通信しない（CSP は default-src 'self'）
+      - run: npm run e2e
